@@ -1,0 +1,11 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵 
+# Visit https://github.com/logchange/logchange and leave a star 🌟 
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: Upgraded io.github.git-commit-id:git-commit-id-maven-plugin from 10.0.1 to
+  10.0.2
+authors:
+  - name: logchange-bot
+    nick: logchange-bot
+    url: team@logchange.dev
+type: dependency_update
+
