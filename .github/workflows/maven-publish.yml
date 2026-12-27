@@ -8,6 +8,9 @@ on:
     # not 'created' - action-gh-release publishes a draft and GitHub does not run workflows on 'created' for drafts
     types: [ published ]
 
+permissions:
+  contents: read
+
 jobs:
   maven_publish:
     runs-on: ubuntu-latest
