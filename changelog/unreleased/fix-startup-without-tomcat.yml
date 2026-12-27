@@ -1,0 +1,11 @@
+# This file is used by logchange tool to generate CHANGELOG.md 🌳 🪓 => 🪵 
+# Visit https://github.com/logchange/logchange and leave a star 🌟 
+# More info about configuration you can find https://github.com/logchange/logchange#yaml-format ⬅️⬅ ️
+title: "An application without embedded Tomcat (Jetty, WebFlux on Netty, no web server) no longer fails at startup with `required a bean of type HofundWebServerInfoProvider`. Without a `HofundWebServerInfoProvider` the `hofund_webserver_info` metric is now skipped, and all other metrics are still registered."
+authors:
+  - name: Peter Zmilczak
+    nick: marwin1991
+    url: https://github.com/marwin1991
+type: fixed #[added/changed/deprecated/removed/fixed/security/other]
+merge_requests:
+  - 208
