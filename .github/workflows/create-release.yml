@@ -27,3 +27,24 @@ jobs:
           # Must be passed as input - since action-gh-release v2.6.0 the token input
           # (defaulting to github.token) takes precedence over the GITHUB_TOKEN env var
           token: ${{ secrets.LOGCHANGE_PAT_TOKEN }}
+
+  # Publishing runs in a separate workflow, so when it does not start, nothing fails there
+  verify_maven_central:
+    needs: create_release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait until the version is available in Maven Central
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          url="https://repo1.maven.org/maven2/dev/logchange/hofund/hofund-spring-boot-starter/$VERSION/hofund-spring-boot-starter-$VERSION.pom"
+          for attempt in {1..60}; do
+            # Maven Central caches 404 responses, a unique query string bypasses that cache
+            if curl --fail --silent --show-error --head --max-time 20 --output /dev/null "$url?$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$attempt"; then
+              echo "Version $VERSION is available in Maven Central"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Version $VERSION is not in Maven Central after 30 minutes, check the 'Publish to Central Repo' workflow"
+          exit 1
