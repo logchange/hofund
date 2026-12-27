@@ -8,6 +8,7 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_call:
 
 permissions:
   contents: read
@@ -22,7 +23,14 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
+      # Not the setup-java cache, because it is shared by all jobs and restored only when no pom.xml changed,
+      # and Maven Central limits downloads (429)
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-package-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-package-
 
       - name: Build with Maven
         run: mvn --batch-mode package -DskipTests
@@ -36,7 +44,12 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-test-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-test-
 
       - name: Test and Integration Test with Maven
         run: mvn --batch-mode verify -P jacoco
@@ -55,7 +68,12 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-          cache: 'maven'
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-javadoc-${{ hashFiles('**/pom.xml') }}
+          restore-keys: maven-javadoc-
 
       - name: Build JavaDoc with Maven to verify if its correct
         run: mvn --batch-mode -DskipTests install && mvn --batch-mode javadoc:javadoc
