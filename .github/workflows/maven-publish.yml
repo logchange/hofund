@@ -5,7 +5,8 @@ name: Publish to Central Repo
 
 on:
   release:
-    types: [ created ]
+    # not 'created' - action-gh-release publishes a draft and GitHub does not run workflows on 'created' for drafts
+    types: [ published ]
 
 jobs:
   maven_publish:
