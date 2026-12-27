@@ -32,6 +32,7 @@ jobs:
   verify_maven_central:
     needs: create_release
     runs-on: ubuntu-latest
+    permissions: {}
     steps:
       - name: Wait until the version is available in Maven Central
         env:
