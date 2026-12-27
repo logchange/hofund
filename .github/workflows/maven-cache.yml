@@ -1,0 +1,15 @@
+name: Keep Maven cache warm
+
+# Separate from maven-build.yml, because GitHub disables scheduled workflows after 60 days without repository activity
+on:
+  schedule:
+    # GitHub removes caches not used for 7 days and a new pull request can only restore caches saved on master
+    - cron: '17 5 * * 1,4'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/maven-build.yml
+    secrets: inherit
