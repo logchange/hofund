@@ -7,13 +7,36 @@
 <!-- !!! ⚠️ DO NOT MODIFY THIS FILE, YOUR CHANGES WILL BE LOST ⚠️ !!! -->
 
 
-[3.1.3] - 2026-12-27
+[3.1.4] - 2026-12-28
 --------------------
 
 ### Fixed (2 changes)
 
+- When the database does not respond or the pool has no free connection, `hofund_connection` reports `0` within 2 s. Previously the check waited as long as the connection pool (30 s by default in HikariCP), so Prometheus gave up on the scrape and all metrics of the application disappeared. !215 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+- A release starts also when the `release` branch is created from a squashed release pull request. !211 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+
+### Other (2 changes)
+
+- CI builds keep the Maven cache between version bumps, so they download less from Maven Central and fail less often with 429. !212 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+- README says in the first sentence what hofund does and links to the documentation. !214 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+
+
+[3.1.3] - 2026-12-27
+--------------------
+
+### Fixed (3 changes)
+
 - An application without embedded Tomcat (Jetty, WebFlux on Netty, no web server) no longer fails at startup with `required a bean of type HofundWebServerInfoProvider`. Without a `HofundWebServerInfoProvider` the `hofund_webserver_info` metric is now skipped, and all other metrics are still registered. !208 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
 - An application with embedded Tomcat can now define its own `HofundWebServerInfoProvider` without `@Primary`. It replaces the Tomcat one, instead of failing at startup with `required a single bean, but 2 were found`. !208 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+- Releases are published to Maven Central again. Versions 3.1.1 and 3.1.2 are not in Maven Central, use 3.1.3 instead. !206 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+
+### Security (1 change)
+
+- GitHub Actions workflows for build, release and dependency updates run with a read-only `GITHUB_TOKEN`. !209 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
+
+### Other (1 change)
+
+- `.sdkmanrc` uses the full version of Temurin JDK 21, because SDKMAN no longer resolves `21-tem` to a current build. !207 ([Peter Zmilczak](https://github.com/marwin1991) @marwin1991)
 
 
 [3.1.2] - 2026-12-27
