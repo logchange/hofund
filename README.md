@@ -383,6 +383,11 @@ By default, when using SimpleHofundHttpConnection or AbstractHofundBasicHttpConn
     - Oracle
     - H2
 
+The check of a single database takes at most 2 s, regardless of the connection pool timeouts. No response, or no free
+connection in the pool, within that time is reported as `0`. A connection that hangs during the check is aborted, so the
+pool can replace it. Databases are checked one after another, so the limits add up: an application with five or more
+databases needs a Prometheus `scrape_timeout` longer than the default 10 s.
+
 ### 8. Connection Tabel
 
 This simple functionality allows printing connection statuses in the logger during booting up!
