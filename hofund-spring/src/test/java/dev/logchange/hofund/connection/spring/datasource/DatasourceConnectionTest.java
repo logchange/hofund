@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
@@ -179,6 +180,60 @@ class DatasourceConnectionTest {
         // then:
         assertThat(status).isEqualTo(Status.DOWN);
         verify(lazyConnection, after(200).never()).abort(any());
+    }
+
+    @Test
+    void shouldHandleDriverThatDoesNotSupportAbort() throws Exception {
+        // given:
+        AtomicReference<Throwable> uncaught = new AtomicReference<>();
+        CompletableFuture<Thread> abortingThread = new CompletableFuture<>();
+        Connection deadConnection = givenConnectionWithSilentServer();
+        doAnswer(invocation -> {
+            Thread.currentThread().setUncaughtExceptionHandler((thread, e) -> uncaught.set(e));
+            abortingThread.complete(Thread.currentThread());
+            throw new AbstractMethodError();
+        }).when(deadConnection).abort(any());
+        when(dataSource.getConnection()).thenReturn(deadConnection);
+
+        // when:
+        Status status = assertTimeoutPreemptively(WELL_BELOW_SCRAPE_TIMEOUT, this::checkStatus);
+
+        // then:
+        assertThat(status).isEqualTo(Status.DOWN);
+        abortingThread.get(1, TimeUnit.SECONDS).join(1000);
+        assertThat(uncaught).hasNullValue();
+    }
+
+    @Test
+    void shouldReportDownWhenDatabaseReturnsUnexpectedResult() throws SQLException {
+        // given:
+        when(dataSource.getConnection()).thenReturn(connection);
+        when(resultSet.getString(1)).thenReturn("0");
+
+        // when:
+        Status status = checkStatus();
+
+        // then:
+        assertThat(status).isEqualTo(Status.DOWN);
+    }
+
+    @Test
+    void shouldReportDownAndKeepInterruptionWhenWaitingThreadIsInterrupted() throws SQLException {
+        // given:
+        Thread waitingThread = Thread.currentThread();
+        when(dataSource.getConnection()).thenAnswer(invocation -> {
+            waitingThread.interrupt();
+            databaseIsBack.await();
+            return connection;
+        });
+
+        // when:
+        Status status = checkStatus();
+        boolean interrupted = Thread.interrupted();
+
+        // then:
+        assertThat(status).isEqualTo(Status.DOWN);
+        assertThat(interrupted).isTrue();
     }
 
     @Test
