@@ -17,8 +17,12 @@
 
 # Introduction
 
-Hofund is a tool set to monitor applications, connections and discover current state of components of the system.
-Exposed metric are gathered by prometheus and provides information about system health.
+**Hofund is a Spring Boot starter that shows which service cannot reach its database, API or queue.** Every application
+checks its own connections and reports them, together with its version, as Prometheus metrics. A ready Grafana dashboard
+draws them as a live map of the system.
+
+[Getting started](https://logchange.dev/tools/hofund/getting-started/) |
+[Documentation](https://logchange.dev/tools/hofund/)
 
 ## Project name and pronunciation
 
